@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StipendSeal: compare with your batch, privately</title>
+<meta name="description" content="See where your stipend, CGPA or placement CTC stands in your batch. Your number is sealed in a Terminal 3 hardware enclave and only your band comes out, once 5 classmates have joined.">
+<meta property="og:title" content="StipendSeal: where do you stand in your batch?">
+<meta property="og:description" content="Compare stipend, CGPA or CTC with your batch. Your number stays sealed; only your band comes out, once 5 have joined.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app" data-at="value">
+
+<header class="top">
+  <a class="brand" href="/"><span class="seal" aria-hidden="true"></span>StipendSeal</a>
+  <a class="how-link" href="#how">How it stays private</a>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="invited" id="invited" hidden>Your batch <b id="invited-batch"></b> is comparing. Add yours.</p>
+    <h1>Kitna milta hai sabko?<br><span>Find out without telling anyone yours.</span></h1>
+    <p class="lede">Seal your stipend, CGPA or placement CTC. Once 5 classmates have joined, you see your band in the batch. Nobody, including us, ever sees it tied to your name.</p>
+    <p class="count" id="count" hidden></p>
+  </section>
+
+  <section class="panel" data-step="value">
+    <form id="form-value" novalidate>
+      <fieldset class="metrics">
+        <legend>What do you want to compare?</legend>
+        <button type="button" data-metric="stipend" aria-pressed="true">Stipend</button>
+        <button type="button" data-metric="cgpa" aria-pressed="false">CGPA</button>
+        <button type="button" data-metric="ctc" aria-pressed="false">Placement CTC</button>
+      </fieldset>
+      <label for="group">Batch code <small>same code = same batch. Make one up and share it.</small></label>
+      <input id="group" name="group" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="vu-aiml-2028" maxlength="40" required>
+      <label for="value" id="value-label">Your internship stipend</label>
+      <div class="with-unit">
+        <input id="value" name="value" type="number" inputmode="decimal" required>
+        <span id="unit">₹ / month</span>
+      </div>
+      <p class="note"><span id="round-note">Stipends are rounded to the nearest ₹1,000 before sealing. </span>Your number stays on this phone until it goes straight into the enclave.</p>
+      <button class="go" type="submit">Seal it and see my batch</button>
+      <p class="msg" id="value-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="panel" data-step="email" hidden>
+    <form id="form-email" novalidate>
+      <h2>Sign in with your email</h2>
+      <p>Terminal 3 sends a 6-digit code. Your email stays with Terminal 3; StipendSeal only ever gets a random ID.</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      <button class="go" id="email-btn" type="submit">Send my code</button>
+      <p class="msg" id="email-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="panel" data-step="code" hidden>
+    <form id="form-code" novalidate>
+      <h2>Enter the code</h2>
+      <label for="code">6-digit code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+      <button class="go" type="submit">Continue</button>
+      <p class="msg" id="code-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="panel" data-step="sealing" hidden>
+    <h2>Sealing for <span id="batch-name"></span></h2>
+    <ol class="steps" id="seal-steps">
+      <li data-i="0">Signed in with Terminal 3</li>
+      <li data-i="1">Anonymous profile made</li>
+      <li data-i="2">Starter credit from the gatekeeper</li>
+      <li data-i="3">Number sealed in the enclave</li>
+    </ol>
+    <p class="msg" id="seal-msg" role="status"></p>
+  </section>
+
+  <section class="panel" data-step="waitlist" hidden>
+    <h2>You're in the queue</h2>
+    <p>So many students joined that our Terminal 3 credits ran out for now. Your number for <b id="wait-batch"></b> is saved only on this phone. Come back soon and it seals in one tap.</p>
+    <button class="go" id="wait-retry" type="button">Try again</button>
+  </section>
+
+  <section class="panel result" data-step="result" hidden>
+    <div class="r-top">
+      <div class="ring" id="ring" aria-hidden="true"><b id="r-joined">0</b><small>joined</small></div>
+      <div>
+        <p class="r-meta"><span id="r-metric"></span> · <span id="r-batch"></span></p>
+        <h2 id="r-title"></h2>
+        <p id="r-line"></p>
+      </div>
+    </div>
+    <div class="r-state" id="r-state" data-ready="false">
+      <a class="go wa" id="wa" href="#" target="_blank" rel="noopener">Invite on WhatsApp</a>
+      <button class="ghost" id="copy" type="button">Copy invite</button>
+      <button class="go card" id="share-card" type="button" hidden>Share my band card</button>
+      <button class="ghost" id="refresh" type="button">Check again</button>
+    </div>
+    <p class="msg" id="r-msg" role="status"></p>
+    <div class="r-more">
+      <button class="link" id="another" type="button">Add another metric</button>
+      <button class="link danger" id="forget" type="button">Delete my number</button>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2>How your number stays private</h2>
+    <ol class="flow">
+      <li><b>On your phone.</b> You type the number here. It goes from this page straight into a Terminal 3 hardware enclave (a TEE), encrypted on the way. Our server only relays the ciphertext.</li>
+      <li><b>No name.</b> You sign in with an email code. Terminal 3 keeps the email; StipendSeal gets a random ID (a DID) and never asks your name.</li>
+      <li><b>Rounded and bounded.</b> Stipends are rounded to the nearest ₹1,000 and every number is range-checked inside the enclave.</li>
+      <li><b>Nothing under 5.</b> The contract answers nothing about a batch until 5 students have joined, and then only a coarse band: top 10%, top 25%, top half or bottom half.</li>
+      <li><b>Agent with one key.</b> Batch Coach, our AI agent, can only ask for your band, and only if you allow it. Every call is in a tamper-evident log.</li>
+    </ol>
+    <p class="honest"><b>Honest note.</b> On Terminal 3's testnet, an app owner can still read raw sealed entries through an admin tool (a known issue Terminal 3 is fixing). Entries are keyed by a random ID, never a name or email, so even that would not tell anyone whose number is whose.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Built on <a href="https://terminal3.io" target="_blank" rel="noopener">Terminal 3</a> confidential computing · <a href="https://github.com/parthpawar1117/stipendseal" target="_blank" rel="noopener">Source code</a></p>
+</footer>
+</div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

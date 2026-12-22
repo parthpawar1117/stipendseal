@@ -8,3 +8,5 @@ contract/target/
 node_modules/
 dist/
 .vercel/
+web/public/js/
+.playwright-mcp/

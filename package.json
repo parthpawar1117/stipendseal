@@ -1,0 +1,16 @@
+{
+  "name": "stipendseal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "node web/build.mjs",
+    "dev": "npm run build:web && tsx server/dev.ts"
+  },
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.50.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16"
+  }
+}

@@ -1,0 +1,28 @@
+// Host packages vendored from Terminal-3/agent-vault-starter (testnet-v1.0.12):
+// host:interfaces@2.4.0 and host:tenant@2.0.0, the tenant-base world.
+package z:stipendseal@0.1.0;
+
+// tenant-base only: no HTTP, so a sealed value can never leave the enclave
+// through this contract.
+world stipendseal {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/logging@2.4.0;
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+}
+
+interface contracts {
+  record generic-input {
+    input:        option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context:      option<list<u8>>,
+  }
+
+  // The student seals their own value for one batch and metric. Refused on a delegated call.
+  submit:   func(req: generic-input) -> result<list<u8>, string>;
+  // The student's band in that batch, only once 5+ have joined. Never returns a value.
+  standing: func(req: generic-input) -> result<list<u8>, string>;
+  // The student deletes their own value. Refused on a delegated call.
+  forget:   func(req: generic-input) -> result<list<u8>, string>;
+}

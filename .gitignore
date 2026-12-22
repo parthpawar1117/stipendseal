@@ -1,0 +1,10 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# build output
+contract/target/
+node_modules/
+dist/
+.vercel/

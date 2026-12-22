@@ -1,9 +1,10 @@
 // /api/* handlers shared by the dev server and Vercel functions.
-export type Handler = (req: Request) => Promise<Response>;
+import { json } from "./http.ts";
+import { join } from "./join.ts";
 
-export const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+export type Handler = (req: Request) => Promise<Response>;
 
 export const routes: Record<string, Handler> = {
   "/api/health": async () => json({ ok: true }),
+  "/api/join": join,
 };

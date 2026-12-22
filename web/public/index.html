@@ -51,7 +51,7 @@
   <section class="panel" data-step="email" hidden>
     <form id="form-email" novalidate>
       <h2>Sign in with your email</h2>
-      <p>Terminal 3 sends a 6-digit code. Your email stays with Terminal 3; StipendSeal only ever gets a random ID.</p>
+      <p>Terminal 3 sends a 6-digit code. Your email stays with Terminal 3. StipendSeal works only with a random ID and never reads your email.</p>
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" inputmode="email" required>
       <button class="go" id="email-btn" type="submit">Send my code</button>
@@ -112,7 +112,7 @@
     <h2>How your number stays private</h2>
     <ol class="flow">
       <li><b>On your phone.</b> You type the number here. It goes from this page straight into a Terminal 3 hardware enclave (a TEE), encrypted on the way. Our server only relays the ciphertext.</li>
-      <li><b>No name.</b> You sign in with an email code. Terminal 3 keeps the email; StipendSeal gets a random ID (a DID) and never asks your name.</li>
+      <li><b>No name.</b> You sign in with an email code. Terminal 3 keeps the email. StipendSeal works with a random ID (a DID), never reads your email and never asks your name.</li>
       <li><b>Rounded and bounded.</b> Stipends are rounded to the nearest ₹1,000 and every number is range-checked inside the enclave.</li>
       <li><b>Nothing under 5.</b> The contract answers nothing about a batch until 5 students have joined, and then only a coarse band: top 10%, top 25%, top half or bottom half.</li>
       <li><b>Agent with one key.</b> Batch Coach, our AI agent, can only ask for your band, and only if you allow it. Every call is in a tamper-evident log.</li>

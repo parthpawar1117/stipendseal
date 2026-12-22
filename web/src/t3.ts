@@ -12,7 +12,7 @@ import {
   formatTokens,
   type BoundGrant,
 } from "@terminal3/t3n-sdk";
-import { CONTRACT, ORG_DID, COACH_DID, SESSION_HOLD, type Metric } from "./config.ts";
+import { CONTRACT, COACH_DID, SESSION_HOLD, type Metric } from "./config.ts";
 
 const BASE = location.origin + "/t3n";
 let client: T3nClient | null = null;
@@ -32,11 +32,14 @@ export async function signIn(email: string, getCode: () => Promise<string>): Pro
   return did;
 }
 
-/** A T3N profile is required before the org can add the student. We never ask for a name. */
+/**
+ * A T3N profile is required before the org can add the student. We never ask
+ * for a name, and we do not pass organisationDid: on our own account that
+ * left the org a standing get-profile grant on email and name.
+ */
 export async function ensureProfile() {
   await client!.submitUserInput({
     profile: { first_name: "Student", last_name: "StipendSeal", country_of_residence: "IN" },
-    organisationDid: ORG_DID.replace("did:t3n:", ""),
   } as never);
 }
 

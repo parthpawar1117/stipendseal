@@ -133,3 +133,29 @@ fn the_answer_never_contains_a_value() {
     assert!(out.contains("\"band\":\"bottom_50\""), "{out}"); // 3 of 6 above = 50%
     assert!(out.contains("\"joined\":6"), "{out}");
 }
+
+#[test]
+fn log_labels_carry_batch_and_head_count_never_a_value() {
+    let all = [91_000, 47_000, 33_000, 25_000, 18_000, 12_000];
+    let s = standing(25_000, &all);
+    let l = labels("submit", "vu-all", Metric::Stipend, &s);
+    assert_eq!(l["seal_op"], "submit");
+    assert_eq!(l["group"], "vu-all");
+    assert_eq!(l["metric"], "stipend");
+    assert_eq!(l["joined"], "6");
+    assert_eq!(l["ready"], "true");
+    // The node keeps labels as flat strings, and none may carry a value.
+    for (_, v) in l.as_object().unwrap() {
+        assert!(v.is_string());
+        for x in all {
+            assert!(!v.as_str().unwrap().contains(&x.to_string()));
+        }
+    }
+}
+
+#[test]
+fn log_labels_for_a_pending_batch_say_not_ready() {
+    let l = labels("standing", "vu-all", Metric::Cgpa, &standing(84, &[84, 90]));
+    assert_eq!(l["joined"], "2");
+    assert_eq!(l["ready"], "false");
+}

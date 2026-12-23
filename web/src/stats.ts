@@ -8,6 +8,7 @@ type Summary = {
   unlockedAnswers: number;
   calls: number;
   daily: { day: string; calls: number; newStudents: number }[];
+  batches: { batch: string; metric: string; joined: number; needed: number }[];
   updated: string;
 };
 
@@ -92,6 +93,28 @@ async function load() {
     $("t-coach").textContent = fmt.format(s.coachAnswers);
     $("t-refused").textContent = fmt.format(s.refused);
     draw(s.daily);
+    const LABEL: Record<string, string> = { stipend: "Stipend", cgpa: "CGPA", ctc: "Placement CTC" };
+    $("batch-rows").replaceChildren(
+      ...(s.batches.length
+        ? s.batches.map((b) => {
+            const row = document.createElement("div");
+            row.className = "brow";
+            const name = Object.assign(document.createElement("b"), { textContent: `${b.batch} · ${LABEL[b.metric] ?? b.metric}` });
+            const count = Object.assign(document.createElement("span"), {
+              textContent: b.needed === 0 ? `${b.joined} joined · unlocked` : `${b.joined} of 5 · ${b.needed} more to unlock`,
+            });
+            const meter = document.createElement("div");
+            meter.className = "meter";
+            meter.setAttribute("role", "img");
+            meter.setAttribute("aria-label", `${Math.min(b.joined, 5)} of 5`);
+            const fill = document.createElement("i");
+            fill.style.width = `${Math.min(100, (b.joined / 5) * 100)}%`;
+            meter.append(fill);
+            row.append(name, count, meter);
+            return row;
+          })
+        : [Object.assign(document.createElement("p"), { className: "meta", textContent: "No batch counts yet. They appear after the next seal or check." })]),
+    );
     $("rows").replaceChildren(
       ...s.daily.map((d) => {
         const tr = document.createElement("tr");

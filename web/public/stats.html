@@ -25,6 +25,12 @@
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
   th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); } th:first-child, td:first-child { text-align: left; }
   .meta { color: var(--soft); font-size: 13px; }
+  .batches { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 24px; }
+  .batches h2 { font-size: 18px; margin: 0 0 4px; } .batches > p { color: var(--soft); font-size: 14px; margin: 0 0 12px; }
+  .brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .brow b { font-weight: 600; overflow-wrap: anywhere; } .brow span { font-variant-numeric: tabular-nums; color: var(--soft); }
+  .meter { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 4px; background: var(--bar); }
 </style>
 </head>
 <body>
@@ -45,6 +51,12 @@
     <div class="tile"><b id="t-coach">–</b><span>Batch Coach answers</span><small>agent calls with a one-function grant</small></div>
     <div class="tile"><b id="t-refused">–</b><span>calls refused by T3N</span><small>e.g. an agent trying to write</small></div>
   </div>
+
+  <section class="batches" aria-live="polite">
+    <h2>Batches: who's close to unlocking?</h2>
+    <p>Bands unlock for everyone in a batch at 5. Same batch code and same metric count together.</p>
+    <div id="batch-rows"><p class="meta">Loading…</p></div>
+  </section>
 
   <section class="chart">
     <h2>New students per day (IST)</h2>

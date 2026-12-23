@@ -6,6 +6,7 @@ import { withAdmin } from "./admin.ts";
 import { json } from "./http.ts";
 
 type Entry = {
+  seq_no: number;
   timestamp_ms: number;
   caller_type: "agent" | "human" | "service";
   actor: string;
@@ -24,8 +25,11 @@ export type Summary = {
   unlockedAnswers: number;
   calls: number;
   daily: { day: string; calls: number; newStudents: number }[];
+  /** Latest head-count per batch and metric (from contract 0.2.0 labels), biggest first. */
+  batches: { batch: string; metric: string; joined: number; needed: number }[];
 };
 
+const MIN_ENTRIES = 5;
 const IST_MS = 5.5 * 60 * 60 * 1000;
 const istDay = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 10);
 
@@ -34,6 +38,7 @@ export function summarise(entries: Entry[], o: { contract: string; tenantDid: st
   const seals = { stipend: 0, cgpa: 0, ctc: 0 };
   const firstSeal = new Map<string, number>();
   const days = new Map<string, { calls: number; newStudents: number }>();
+  const latest = new Map<string, { seq: number; batch: string; metric: string; joined: number }>();
   let coachAnswers = 0, refused = 0, unlockedAnswers = 0;
 
   for (const x of ours) {
@@ -44,6 +49,11 @@ export function summarise(entries: Entry[], o: { contract: string; tenantDid: st
     if (x.outcome !== "success") continue;
     if (x.actor === o.coachDid) coachAnswers++;
     if (x.custom?.ready === "true") unlockedAnswers++;
+    const c = x.custom;
+    if (c?.group && c.metric && c.joined !== undefined) {
+      const key = `${c.group}/${c.metric}`;
+      if ((latest.get(key)?.seq ?? -1) < x.seq_no) latest.set(key, { seq: x.seq_no, batch: c.group, metric: c.metric, joined: Number(c.joined) || 0 });
+    }
     if (x.custom?.seal_op === "submit") {
       const m = x.custom.metric as keyof typeof seals;
       if (m in seals) seals[m]++;
@@ -64,6 +74,10 @@ export function summarise(entries: Entry[], o: { contract: string; tenantDid: st
     unlockedAnswers,
     calls: ours.length,
     daily: [...days].sort(([a], [b]) => a.localeCompare(b)).map(([day, v]) => ({ day, ...v })),
+    batches: [...latest.values()]
+      .filter((b) => b.joined > 0)
+      .sort((a, b) => b.joined - a.joined || a.batch.localeCompare(b.batch) || a.metric.localeCompare(b.metric))
+      .map(({ batch, metric, joined }) => ({ batch, metric, joined, needed: Math.max(0, MIN_ENTRIES - joined) })),
   };
 }
 

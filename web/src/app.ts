@@ -9,9 +9,10 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const PENDING_KEY = "stipendseal:pending";
 
 type Pending = { group: string; metric: Metric; value: number };
-const state: { group: string; metric: Metric; last?: t3.Standing; codeResolve?: (c: string) => void } = {
+const state: { group: string; metric: Metric; mode: "seal" | "check"; last?: t3.Standing; codeResolve?: (c: string) => void } = {
   group: "",
   metric: "stipend",
+  mode: "seal",
 };
 
 function show(step: string) {
@@ -72,6 +73,7 @@ $("form-value").addEventListener("submit", (e) => {
   const value = readValue();
   if (value === null) return say("value-msg", `Enter a number between ${METRICS[state.metric].min} and ${METRICS[state.metric].max}.`, "error");
   state.group = group;
+  state.mode = "seal";
   writePending({ group, metric: state.metric, value });
   say("value-msg", "");
   $("batch-name").textContent = group;
@@ -92,6 +94,7 @@ $("form-email").addEventListener("submit", async (e) => {
     state.group = p.group;
     $("batch-name").textContent = p.group;
   }
+  if (state.mode === "check") state.group = canonicalBatch(state.group, email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("email-msg", "That email doesn't look right.", "error");
   const btn = $<HTMLButtonElement>("email-btn");
   btn.disabled = true;
@@ -104,7 +107,7 @@ $("form-email").addEventListener("submit", async (e) => {
       return new Promise<string>((resolve) => (state.codeResolve = resolve));
     });
     await signing;
-    await seal();
+    await (state.mode === "check" ? checkBand() : seal());
   } catch (err) {
     show("email");
     say("email-msg", friendly(err), "error");
@@ -120,6 +123,35 @@ $("form-code").addEventListener("submit", (e) => {
   say("code-msg", "Checking…");
   state.codeResolve?.(code);
 });
+
+// ---------- returning student: show my band without retyping the number ----------
+$("check-band").addEventListener("click", () => {
+  const group = canonicalBatch($<HTMLInputElement>("group").value);
+  if (group.length < 3) return say("value-msg", "Type your batch code first, like vu-aiml-2028.", "error");
+  state.group = group;
+  state.mode = "check";
+  say("value-msg", "");
+  if (t3.signedIn()) return void checkBand();
+  show("email");
+  say("email-msg", `Sign in with the same email you used to seal your ${METRICS[state.metric].label.toLowerCase()}.`);
+  $<HTMLInputElement>("email").focus();
+});
+
+async function checkBand() {
+  show("sealing");
+  say("seal-msg", "Asking the enclave for your band…");
+  try {
+    // A student who never sealed was never funded, so a session call would fail on credit.
+    if ((await t3.balance()) < 10_000) throw new Error("seal your own value for this batch first");
+    result(await t3.standing(state.group, state.metric));
+  } catch (err) {
+    show("value");
+    const m = String((err as Error)?.message ?? err);
+    say("value-msg", /seal your own value/i.test(m)
+      ? `No ${METRICS[state.metric].label.toLowerCase()} sealed by this email in ${state.group} yet. Type your number above and seal it.`
+      : friendly(err), "error");
+  }
+}
 
 // ---------- step 3: join, wait for credit, seal ----------
 async function seal() {

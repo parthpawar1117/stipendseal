@@ -126,6 +126,16 @@ On testnet, 1 credit = 1,000,000 base units.
 | Gives you a percentile without exposing anyone's number | ❌ shows ranges from raw rows | ❌ shows raw rows | ✅ only a band leaves the enclave |
 | Large datasets across companies and years | ✅ their real strength | ❌ | ❌ one batch at a time |
 
+## How it fits the grant's scoring
+
+The [Build+Scale Agent Micro Grant](https://dorahacks.io/hackathon/t3-build-scale-grant/detail) scores **80% traction** (T3 credits used across unique DIDs, plus a user dashboard) and **20% visibility**.
+
+- **Every user is a unique T3N DID that spends credits.** Each student signs in with their own email (a new DID), joins the org, and spends credit on `submit` and `standing`. One student brings 4 classmates, because nothing unlocks below 5. Growth comes from the product's own threshold, not from us pushing it.
+- **Three metrics, one link.** The same student can come back for stipend, CGPA and CTC, so one sign-up means more contract calls.
+- **The agent spends credits on its own.** Each Batch Coach answer is an agent `invoke` billed to the org's agent DID and written to the activity log.
+- **The dashboard is public and counts only.** `/api/stats` gives students in the org, with no DIDs and no values ([server/stats.ts](server/stats.ts)). The landing page shows it live.
+- **Visibility.** The share card carries the band, never the number, to WhatsApp and Instagram ([web/src/card.ts](web/src/card.ts)), so every share is an invite.
+
 ## How it uses Terminal 3
 
 | T3N feature | Where | Why it matters here |

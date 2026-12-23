@@ -3,6 +3,7 @@
 import { METRICS, BANDS, MIN_ENTRIES, type Metric } from "./config.ts";
 import * as t3 from "./t3.ts";
 import { drawCard } from "./card.ts";
+import { canonicalBatch } from "./batch.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const PENDING_KEY = "stipendseal:pending";
@@ -25,7 +26,6 @@ function say(id: string, text: string, tone: "" | "error" = "") {
   el.dataset.tone = tone;
 }
 
-const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 const inviteUrl = () => `${location.origin}/?b=${encodeURIComponent(state.group)}&m=${state.metric}`;
 const inviteText = () =>
   `Kitna stipend milta hai sabko? 👀 Compare with our batch on StipendSeal: your number stays sealed in a hardware vault and is never tied to your name. Results unlock at ${MIN_ENTRIES}. ${inviteUrl()}`;
@@ -67,7 +67,7 @@ function readValue(): number | null {
 
 $("form-value").addEventListener("submit", (e) => {
   e.preventDefault();
-  const group = slug($<HTMLInputElement>("group").value);
+  const group = canonicalBatch($<HTMLInputElement>("group").value);
   if (group.length < 3) return say("value-msg", "Batch code needs at least 3 letters or digits, like vu-aiml-2028.", "error");
   const value = readValue();
   if (value === null) return say("value-msg", `Enter a number between ${METRICS[state.metric].min} and ${METRICS[state.metric].max}.`, "error");
@@ -84,6 +84,14 @@ $("form-value").addEventListener("submit", (e) => {
 $("form-email").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $<HTMLInputElement>("email").value.trim();
+  // A VU email joins the VU batch whatever code was typed (checked here, never sent).
+  const p = readPending();
+  if (p && canonicalBatch(p.group, email) !== p.group) {
+    p.group = canonicalBatch(p.group, email);
+    writePending(p);
+    state.group = p.group;
+    $("batch-name").textContent = p.group;
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("email-msg", "That email doesn't look right.", "error");
   const btn = $<HTMLButtonElement>("email-btn");
   btn.disabled = true;
@@ -246,9 +254,9 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-metric]")) b
 const params = new URLSearchParams(location.search);
 const pre = params.get("b");
 if (pre) {
-  $<HTMLInputElement>("group").value = slug(pre);
+  $<HTMLInputElement>("group").value = canonicalBatch(pre);
   $("invited").hidden = false;
-  $("invited-batch").textContent = slug(pre);
+  $("invited-batch").textContent = canonicalBatch(pre);
 }
 const m = params.get("m") as Metric | null;
 setMetric(m && m in METRICS ? m : "stipend");

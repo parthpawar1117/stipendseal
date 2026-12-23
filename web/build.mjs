@@ -6,7 +6,7 @@ import { copyFile, mkdir } from "node:fs/promises";
 const out = "web/public/js";
 await mkdir(out, { recursive: true });
 await build({
-  entryPoints: ["web/src/app.ts", "web/src/probe.ts"],
+  entryPoints: ["web/src/app.ts", "web/src/probe.ts", "web/src/stats.ts"],
   bundle: true,
   format: "esm",
   platform: "browser",

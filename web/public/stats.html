@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StipendSeal: live traction</title>
+<meta name="description" content="Live StipendSeal usage on Terminal 3, counted from the organisation's activity log. Counts only: no names, no numbers, no IDs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  :root { --bar: light-dark(#e0401f, #f0583a); --grid: light-dark(#ece7de, #2c2925); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 8px 0 24px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .tile b { display: block; font: 700 36px/1.1 "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--soft); font-size: 14px; }
+  .tile small { display: block; color: var(--soft); font-size: 13px; margin-top: 4px; }
+  .chart { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 8px; }
+  .chart h2 { font-size: 18px; margin: 0 0 4px; }
+  .chart p { color: var(--soft); font-size: 14px; margin: 0 0 8px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--soft); font: 12px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -110%); }
+  details { margin-top: 12px; } summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); } th:first-child, td:first-child { text-align: left; }
+  .meta { color: var(--soft); font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <a class="brand" href="/"><span class="seal" aria-hidden="true"></span>StipendSeal</a>
+  <a class="how-link" href="/">Compare with your batch</a>
+</header>
+<main>
+  <section class="hero">
+    <h1>Live traction<span>Counted from Terminal 3's activity log. Counts only: no names, no numbers, no IDs.</span></h1>
+  </section>
+
+  <div class="tiles" id="tiles" aria-live="polite">
+    <div class="tile"><b id="t-students">–</b><span>students sealed a number</span></div>
+    <div class="tile"><b id="t-seals">–</b><span>numbers sealed</span><small id="t-split"></small></div>
+    <div class="tile"><b id="t-unlocked">–</b><span>band answers (batch of 5+)</span></div>
+    <div class="tile"><b id="t-coach">–</b><span>Batch Coach answers</span><small>agent calls with a one-function grant</small></div>
+    <div class="tile"><b id="t-refused">–</b><span>calls refused by T3N</span><small>e.g. an agent trying to write</small></div>
+  </div>
+
+  <section class="chart">
+    <h2>New students per day (IST)</h2>
+    <p>A student counts on the day of their first sealed number.</p>
+    <svg id="chart" role="img" aria-labelledby="chart-desc"><desc id="chart-desc">Bar chart of new students per day</desc></svg>
+    <div class="tip" id="tip" hidden></div>
+    <details>
+      <summary>Show as table</summary>
+      <table><thead><tr><th>Day</th><th>New students</th><th>Contract calls</th></tr></thead><tbody id="rows"></tbody></table>
+    </details>
+  </section>
+  <p class="meta" id="meta"></p>
+  <p class="meta">Source: <code>getActivityLog</code> on the StipendSeal organisation, contract <code>z:4e92…:stipendseal</code>. Our own test account is excluded. Updates every minute. <a href="https://github.com/parthpawar1117/stipendseal/blob/feat/stipendseal/server/traction.ts">How it's counted</a></p>
+</main>
+</div>
+<script type="module" src="/js/stats.js"></script>
+</body>
+</html>

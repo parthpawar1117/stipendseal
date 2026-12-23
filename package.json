@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build:web": "node web/build.mjs",
-    "test": "tsx --test server/join.test.ts server/coach.test.ts",
+    "test": "tsx --test server/join.test.ts server/coach.test.ts server/traction.test.ts",
     "dev": "npm run build:web && tsx server/dev.ts"
   },
   "dependencies": {

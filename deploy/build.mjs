@@ -44,7 +44,7 @@ await writeFile(
     {
       version: 3,
       routes: [
-        { src: "^/api/(health|join|coach|stats)$", dest: "/api?__path=/api/$1" },
+        { src: "^/api/(health|join|coach|stats|traction)$", dest: "/api?__path=/api/$1" },
         { src: "^/t3n/(.*)$", dest: "/api?__path=/t3n/$1" },
         { handle: "filesystem" },
       ],

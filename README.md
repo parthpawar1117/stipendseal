@@ -29,7 +29,6 @@ Before these three existed together, "anonymous salary comparison" meant trustin
 **What we do not have yet:**
 - No real users. This was built for the grant, and the git history starts on 2026-12-23.
 - Not deployed yet. The live link will be added here.
-- Onboarding is limited by testnet credit (see [What doesn't work yet](#what-doesnt-work-yet)).
 
 **What we have instead:**
 - The contract is live on T3N testnet as **contract id 1381** (`z:4e92c2747115256e2e5dbfd04a544063269b41e7:stipendseal`).
@@ -71,6 +70,7 @@ All runs were on 2026-12-23 against the deployed contract, using [scripts/smoke.
 | Sealed a stipend as the first member of a batch | `{"ready":false,"joined":1,"needed":4}`. No band was given. |
 | Asked for my standing on a metric I hadn't sealed | `"seal your own value for this batch first"` |
 | Sealed an out-of-range CGPA | `"out of range for cgpa"` (the value itself is not echoed) |
+| Asked Batch Coach (agent `invoke` with the student's grant) for advice | `200`: `{"ready":false,"joined":1,"needed":4}` → "Your batch needs 4 more before anyone's band unlocks…" |
 | **Break test:** used Batch Coach's own agent key to `submit` a value on a student's behalf | **403 refused.** The student had granted the coach `standing` only. |
 | Deleted my entry | `{"deleted":true}` |
 | A brand-new user with 0 credit made a session call | `InsufficientCredit … required=10000000000`. This is why the gatekeeper exists. ([scripts/hold-test.ts](scripts/hold-test.ts)) |
@@ -199,8 +199,8 @@ Pre-existing pieces:
 
 ## What doesn't work yet
 
-- **Credit limits onboarding.** Each new student needs 10,000 credits available before their first call, and Batch Coach's agent needs the same 10,000. Until our testnet top-up lands, the gatekeeper waitlists new students. Their number stays on their phone and seals in one tap when credit arrives.
-- **Batch Coach is offline until its agent is funded.** Our live run got `InsufficientCredit (… required=10000000000, available=0)` for the agent.
+- **Credit caps the number of students.** Terminal 3 topped our tenant up to ~10M testnet credits on 2026-12-23. At 11,000 per student that is roughly 900 students. When it runs out, the gatekeeper waitlists new students and their number waits on their phone.
+- **We can't read the coach agent's balance from the admin side** (`getBalance` reports only the caller). We fund it in fixed steps ([scripts/fund-coach.ts](scripts/fund-coach.ts)), and `/api/coach` reports `coach_out_of_credit` when it runs dry.
 - **The tenant owner can read raw entries on testnet** (Terminal 3's known `adminReadable:false` issue). Entries are keyed by DID and the app never reads emails, so this exposes values by DID, not by name. We still don't claim "even we can't see it".
 - **Membership without `organisationDid` is not yet confirmed.** We dropped it from profile creation for privacy (see note 3). Whether `addOrganisationMember` still accepts such users is unconfirmed until the first real email sign-up.
 - **Batch codes are not access-controlled.** Anyone with the link can join a batch, so a batch could be padded with fake entries to cross the 5-entry threshold. Each entry costs a real T3N account with a verified email, and the rate limit is 5 joins per IP per hour. That raises the cost of padding but does not prevent it.

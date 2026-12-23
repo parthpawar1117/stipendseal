@@ -39,7 +39,11 @@ export class RateLimiter {
   }
 }
 
-const limiter = new RateLimiter(5, 60 * 60 * 1000);
+// A whole class on college Wi-Fi shares one IP, so the IP limit is loose;
+// the per-DID limit stops one account hammering the gatekeeper.
+const HOUR = 60 * 60 * 1000;
+const byIp = new RateLimiter(60, HOUR);
+const byDid = new RateLimiter(5, HOUR);
 
 async function isMember(orgData: { listHumanMembers: Function }, orgDid: string, did: string) {
   let cursor: string | undefined;
@@ -54,10 +58,11 @@ async function isMember(orgData: { listHumanMembers: Function }, orgDid: string,
 export async function join(req: Request): Promise<Response> {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-  if (!limiter.allow(ip)) return json({ error: "rate_limited" }, 429);
+  if (!byIp.allow(ip)) return json({ error: "rate_limited" }, 429);
   const body = await req.json().catch(() => ({}));
   const did = (body as { did?: unknown }).did;
   if (!isDid(did)) return json({ error: "bad_did" }, 400);
+  if (!byDid.allow(did)) return json({ error: "rate_limited" }, 429);
 
   return withAdmin(async (a) => {
     const member = await isMember(a.orgData, a.orgDid, did);

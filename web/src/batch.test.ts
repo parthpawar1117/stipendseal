@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canonicalBatch, VU_BATCH } from "./batch.ts";
 
-test("the whole of Vijaybhoomi is one batch called vu", () => {
-  assert.equal(VU_BATCH, "vu");
+test("the whole of Vijaybhoomi is one batch, vu-all (the contract needs 3+ characters)", () => {
+  assert.equal(VU_BATCH, "vu-all");
 });
 
 test("every VU spelling of the batch code lands in one batch", () => {

@@ -243,7 +243,7 @@ $("forget").addEventListener("click", async () => {
 function friendly(err: unknown): string {
   const m = String((err as Error)?.message ?? err);
   if (/InsufficientCredit/i.test(m)) return "Your starter credit hasn't landed yet. Try again in a minute.";
-  if (/otp|code/i.test(m) && /invalid|wrong|expired/i.test(m)) return "That code didn't work or expired. Start again to get a new one.";
+  if (/otp|code/i.test(m) && /invalid|wrong|expired/i.test(m)) return "That code didn't work or expired. Use the newest email only, then start again to get a new one. (" + m.slice(0, 80) + ")";
   if (/rate.?limit|too many|\b429\b/i.test(m)) return "Too many tries. Wait a few minutes and try again. (" + m.slice(0, 80) + ")";
   if (/out of range/i.test(m)) return "That number is outside the allowed range.";
   return "Something went wrong. Please try again. (" + m.slice(0, 120) + ")";

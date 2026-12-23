@@ -60,3 +60,21 @@ test("daily series is by IST date, with new students on the day of their first s
 test("the summary never carries a DID", () => {
   assert.doesNotMatch(JSON.stringify(s), /did:t3n:/);
 });
+
+test("batches show the latest head-count per batch and metric, biggest first", () => {
+  const b = (o: Record<string, unknown>) => e(o);
+  const log2 = [
+    b({ seq_no: 101, custom: { seal_op: "submit", group: "vu-all", metric: "cgpa", joined: "3", ready: "false" } }),
+    b({ seq_no: 105, actor: S2, on_behalf_of: S2, custom: { seal_op: "submit", group: "vu-all", metric: "cgpa", joined: "4", ready: "false" } }),
+    b({ seq_no: 103, custom: { seal_op: "submit", group: "vu-all", metric: "stipend", joined: "2", ready: "false" } }),
+    b({ seq_no: 107, custom: { seal_op: "forget", group: "vu-all", metric: "stipend", joined: "1", ready: "false" } }),
+    b({ seq_no: 109, custom: { seal_op: "forget", group: "gone", metric: "ctc", joined: "0", ready: "false" } }),
+    b({ seq_no: 111, actor: TENANT, on_behalf_of: TENANT, custom: { seal_op: "submit", group: "smoke-test-1", metric: "cgpa", joined: "1", ready: "false" } }),
+    b({ seq_no: 90, custom: { seal_op: "submit", metric: "ctc", ready: "false" } }), // 0.1.0 entry: no batch label
+  ];
+  const r = summarise(log2 as never, { contract: CONTRACT, tenantDid: TENANT, coachDid: COACH });
+  assert.deepEqual(r.batches, [
+    { batch: "vu-all", metric: "cgpa", joined: 4, needed: 1 },
+    { batch: "vu-all", metric: "stipend", joined: 1, needed: 4 },
+  ]);
+});

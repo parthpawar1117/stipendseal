@@ -217,3 +217,20 @@ pub fn standing_value(s: &Standing) -> serde_json::Value {
 pub fn standing_json(s: &Standing) -> String {
     standing_value(s).to_string()
 }
+
+/// `custom` labels for the activity log: operation, batch, metric, head-count
+/// and whether the batch is unlocked. Flat strings (the node's format); the
+/// batch code is a shared invite code, and no sealed value is ever included.
+pub fn labels(op: &str, group: &str, metric: Metric, s: &Standing) -> serde_json::Value {
+    let (joined, ready) = match s {
+        Standing::Pending { joined, .. } => (*joined, false),
+        Standing::Ready { joined, .. } => (*joined, true),
+    };
+    serde_json::json!({
+        "seal_op": op,
+        "group": group,
+        "metric": metric.as_str(),
+        "joined": joined.to_string(),
+        "ready": ready.to_string(),
+    })
+}

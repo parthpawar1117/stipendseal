@@ -50,11 +50,11 @@ mod guest {
     }
 
     /// The answer plus `custom` labels, which the node lifts into the
-    /// activity log. Labels carry the operation and metric, never a value.
-    fn answer(op: &str, metric: Metric, standing: &logic::Standing) -> Result<Vec<u8>, String> {
+    /// activity log. Labels carry the operation, batch, metric and head-count,
+    /// never a value.
+    fn answer(op: &str, group: &str, metric: Metric, standing: &logic::Standing) -> Result<Vec<u8>, String> {
         let mut body = logic::standing_value(standing);
-        let ready = matches!(standing, logic::Standing::Ready { .. });
-        body["custom"] = json!({ "seal_op": op, "metric": metric.as_str(), "ready": ready.to_string() });
+        body["custom"] = logic::labels(op, group, metric, standing);
         serde_json::to_vec(&body).map_err(|e| e.to_string())
     }
 
@@ -69,7 +69,7 @@ mod guest {
             logging::info("submit: value sealed")?; // never log a value
             // Answer straight away, so the student needs one call, not two.
             let all = batch_values(&map, &s.group, s.metric)?;
-            answer("submit", s.metric, &logic::standing(s.value, &all))
+            answer("submit", &s.group, s.metric, &logic::standing(s.value, &all))
         }
 
         fn standing(req: GenericInput) -> Result<Vec<u8>, String> {
@@ -79,15 +79,21 @@ mod guest {
             let own = kv_store::get(&map, &logic::entry_key(&q.group, q.metric, &did))?.ok_or_else(|| err(SealError::NotSubmitted))?;
             let mine = logic::decode_value(&own).map_err(err)?;
             let all = batch_values(&map, &q.group, q.metric)?;
-            answer("standing", q.metric, &logic::standing(mine, &all))
+            answer("standing", &q.group, q.metric, &logic::standing(mine, &all))
         }
 
         fn forget(req: GenericInput) -> Result<Vec<u8>, String> {
             let did = logic::self_only(tenant_context::calling_user_did().as_deref(), tenant_context::is_delegated()).map_err(err)?;
             let q = logic::parse_query(input(&req)?).map_err(err)?;
-            let deleted = kv_store::delete(&seal_map(), &logic::entry_key(&q.group, q.metric, &did))?;
+            let map = seal_map();
+            let deleted = kv_store::delete(&map, &logic::entry_key(&q.group, q.metric, &did))?;
             logging::info("forget: value deleted")?;
-            serde_json::to_vec(&json!({ "deleted": deleted, "custom": { "seal_op": "forget", "metric": q.metric.as_str() } }))
+            // Re-count so the dashboard's head-count drops with the deletion.
+            let left = batch_values(&map, &q.group, q.metric)?;
+            let joined = left.len().to_string();
+            let ready = (left.len() >= logic::MIN_ENTRIES).to_string();
+            serde_json::to_vec(&json!({ "deleted": deleted, "custom": {
+                "seal_op": "forget", "group": q.group, "metric": q.metric.as_str(), "joined": joined, "ready": ready } }))
                 .map_err(|e| e.to_string())
         }
     }

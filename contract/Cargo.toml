@@ -1,6 +1,6 @@
 [package]
 name = "stipendseal"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "T3N tenant contract: students seal a stipend, CGPA or CTC and only ever learn their band in the batch, once 5+ have joined"

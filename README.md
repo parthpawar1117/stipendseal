@@ -54,6 +54,8 @@ Each part re-runs from the repo with one command.
 | Only you can submit or delete your own entry; a delegate can't | `only_the_student_can_submit_or_forget_never_an_agent`; `self_only` refuses any delegated caller ([contract/src/logic.rs](contract/src/logic.rs)) |
 | Batch Coach can't state a number it wasn't given | A deterministic guard checks every figure in the advice against the band and head-count the contract returned. It rejects "₹30,000" and "median CGPA 8.1" ([server/coach.test.ts](server/coach.test.ts)) |
 | The gatekeeper never funds someone twice and never drains the admin | [server/join.test.ts](server/join.test.ts) |
+| The traction dashboard counts students, seals and each batch's progress to 5 from activity-log labels only | [server/traction.test.ts](server/traction.test.ts) |
+| Every spelling of one college's batch lands in one batch (`vu`, `vugp`, `2024`, `sep-2024`, any `@….edu.in` email → `vu-all`), while other colleges stay separate | [web/src/batch.test.ts](web/src/batch.test.ts) |
 
 Run them:
 
@@ -103,7 +105,10 @@ On testnet, 1 credit = 1,000,000 base units.
 3. Enter your email and the 6-digit code Terminal 3 sends you.
 4. You see "3 of 5 joined", with a WhatsApp invite button.
 5. When the fifth classmate joins, tap *Check again*: "Top 25%. You're in the top quarter of your batch."
-6. Share a card that shows the band only, never the number. Ask Batch Coach what to do about it. Or delete your number.
+6. Share a card that shows the band only, never the number. Ask Batch Coach what to do about it. Add another metric with the same sign-in. Or delete your number.
+7. Coming back later? Tap **Already sealed? Show my band**, sign in again, and see your band with nothing to retype: the contract answers from what you sealed before.
+
+Classmates type batch codes differently (`vu`, `VUGP 2024`, `sep-2024`), and a batch that splits never reaches 5. The app folds every spelling of our launch college, and any `.edu.in` email, into one batch. That check runs in the browser only; the email is never sent to our server ([web/src/batch.ts](web/src/batch.ts)).
 
 **What happens underneath:**
 1. The browser runs the T3N SDK and opens an end-to-end encrypted session with the enclave. Our server is a same-origin relay ([server/proxy.ts](server/proxy.ts)): it forwards ciphertext and only the load-balancer affinity cookie.
@@ -134,7 +139,7 @@ The [Build+Scale Agent Micro Grant](https://dorahacks.io/hackathon/t3-build-scal
 - **Every user is a unique T3N DID that spends credits.** Each student signs in with their own email (a new DID), joins the org, and spends credit on `submit` and `standing`. One student brings 4 classmates, because nothing unlocks below 5. Growth comes from the product's own threshold, not from us pushing it.
 - **Three metrics, one link.** The same student can come back for stipend, CGPA and CTC, so one sign-up means more contract calls.
 - **The agent spends credits on its own.** Each Batch Coach answer is an agent `invoke` billed to the org's agent DID and written to the activity log.
-- **The dashboard is public and counts only.** `/api/stats` gives students in the org, with no DIDs and no values ([server/stats.ts](server/stats.ts)). The landing page shows it live.
+- **The dashboard is public and counts only.** [stipendseal.vercel.app/stats.html](https://stipendseal.vercel.app/stats.html) reads the org's T3N activity log (`/api/traction`, [server/traction.ts](server/traction.ts)) and shows students, seals per metric, band answers, Batch Coach answers, refused calls, each batch's progress to 5, and new students per day, with a table view and dark mode. No DIDs and no values. `/api/stats` ([server/stats.ts](server/stats.ts)) feeds the live counter on the landing page.
 - **Visibility.** The share card carries the band, never the number, to WhatsApp and Instagram ([web/src/card.ts](web/src/card.ts)), so every share is an invite.
 
 ## How it uses Terminal 3
@@ -147,7 +152,7 @@ The [Build+Scale Agent Micro Grant](https://dorahacks.io/hackathon/t3-build-scal
 | Email OTP authentication in the browser, through a same-origin relay | [web/src/t3.ts](web/src/t3.ts), [server/proxy.ts](server/proxy.ts) | Students sign in without wallets. The T3N node sends no CORS headers for our origin, so we relay requests and pass only the GCLB cookie. |
 | Organisation membership + `fundAgent` sponsorship | [server/join.ts](server/join.ts) | Students never buy credits. The org pays, capped and rate-limited. |
 | Agent + `updateMemberDelegation` with `fanOutGrant(["standing"])` + `invoke(pii_did)` | [web/src/t3.ts](web/src/t3.ts), [server/coach.ts](server/coach.ts) | An AI agent that works on a student's private data with a one-function key. Every call is billed to the agent and recorded in the activity log. |
-| Activity log `custom` labels (`seal_op`, `metric`, `ready`) | `answer()` in [contract/src/lib.rs](contract/src/lib.rs) | Traction is counted from the log, without any value in it. |
+| Activity log `custom` labels (`seal_op`, `group`, `metric`, `joined`, `ready`) | `answer()` and `labels()` in [contract/src/lib.rs](contract/src/lib.rs), [contract/src/logic.rs](contract/src/logic.rs) | Traction, including each batch's progress to 5, is counted from the log ([server/traction.ts](server/traction.ts)), without any value or DID in it. |
 
 ### Notes for the Terminal 3 team (from building this)
 
@@ -215,8 +220,7 @@ Pre-existing pieces:
 - **Credit caps the number of students.** Terminal 3 topped our tenant up to ~10M testnet credits on 2026-12-23. At 11,000 per student that is roughly 900 students. When it runs out, the gatekeeper waitlists new students and their number waits on their phone.
 - **We can't read the coach agent's balance from the admin side** (`getBalance` reports only the caller). We fund it in fixed steps ([scripts/fund-coach.ts](scripts/fund-coach.ts)), and `/api/coach` reports `coach_out_of_credit` when it runs dry.
 - **The tenant owner can read raw entries on testnet** (Terminal 3's known `adminReadable:false` issue). Entries are keyed by DID and the app never reads emails, so this exposes values by DID, not by name. We still don't claim "even we can't see it".
-- **Membership without `organisationDid` is not yet confirmed.** We dropped it from profile creation for privacy (see note 3). Whether `addOrganisationMember` still accepts such users is unconfirmed until the first real email sign-up.
-- **Batch codes are not access-controlled.** Anyone with the link can join a batch, so a batch could be padded with fake entries to cross the 5-entry threshold. Each entry costs a real T3N account with a verified email, and the rate limit is 5 joins per IP per hour. That raises the cost of padding but does not prevent it.
+- **Batch codes are not access-controlled.** Anyone with the link can join a batch, so a batch could be padded with fake entries to cross the 5-entry threshold. Each entry costs a real T3N account with a verified email, and `/api/join` is rate-limited to 60 per IP per hour (a whole campus can share one IP) and 5 per DID per hour ([server/join.ts](server/join.ts)). That raises the cost of padding but does not prevent it.
 - **Bands are coarse on purpose.** With 5–9 people, "top 10%" means nobody above you, so it can reveal that you are the highest in your batch. That's the price of any rank answer.
 
 ## Team

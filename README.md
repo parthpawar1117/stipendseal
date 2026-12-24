@@ -27,11 +27,12 @@ Before these three existed together, "anonymous salary comparison" meant trustin
 ## Evidence, stated plainly
 
 **What we do not have yet:**
-- No real users. This was built for the grant, and the git history starts on 2026-12-23.
-- Not deployed yet. The live link will be added here.
+- Early users only: on launch night (2026-12-24) 6 students from one college sealed 8 numbers. No batch has reached 5 yet, so no band has been shown. Live counts: [stipendseal.vercel.app/stats.html](https://stipendseal.vercel.app/stats.html).
+- The git history starts on 2026-12-23.
 
 **What we have instead:**
-- The contract is live on T3N testnet as **contract id 1381** (`z:4e92c2747115256e2e5dbfd04a544063269b41e7:stipendseal`).
+- **Live app:** [stipendseal.vercel.app](https://stipendseal.vercel.app) · **live traction dashboard:** [/stats.html](https://stipendseal.vercel.app/stats.html).
+- The contract is live on T3N testnet as `z:4e92c2747115256e2e5dbfd04a544063269b41e7:stipendseal`, version 0.2.0 (**contract id 1402**; 0.1.0 was id 1381).
 - Unit tests for every privacy rule.
 - Live scripts that run the real contract and a real agent against testnet, including tests where we try to break our own rules.
 
@@ -199,13 +200,15 @@ Pre-existing pieces:
 
 | Resource | Where |
 |---|---|
-| Contract on testnet | id **1381**, `z:4e92c2747115256e2e5dbfd04a544063269b41e7:stipendseal` |
+| Contract on testnet | id **1402** (v0.2.0; v0.1.0 was 1381), `z:4e92c2747115256e2e5dbfd04a544063269b41e7:stipendseal` |
 | Organisation / Batch Coach agent DIDs | `did:t3n:300d588f760dc5f7be0875f0cbe4711d2f831125` / `did:t3n:4625fc308021011fc6797889c0bde981e478a6d5` |
 | Unit tests | `cd contract && cargo test` (14) · `npm test` (10) |
 | Live smoke test | `cd scripts && npx tsx --env-file=<your .env> smoke.ts` |
 | Live coach + break test | `cd scripts && npx tsx --env-file=<your .env> coach-live.ts` |
 | Run locally | `npm install && npm run dev` → http://localhost:5173 |
-| Live app / demo video | added here once deployed |
+| Live app | https://stipendseal.vercel.app (T3N testnet) |
+| Live traction dashboard | https://stipendseal.vercel.app/stats.html: students, seals per metric, batch head-counts towards 5, coach answers, refused calls, all counted from the T3N activity log |
+| Demo video | _link_ |
 
 ## What doesn't work yet
 

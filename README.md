@@ -208,7 +208,7 @@ Pre-existing pieces:
 | Run locally | `npm install && npm run dev` → http://localhost:5173 |
 | Live app | https://stipendseal.vercel.app (T3N testnet) |
 | Live traction dashboard | https://stipendseal.vercel.app/stats.html: students, seals per metric, batch head-counts towards 5, coach answers, refused calls, all counted from the T3N activity log |
-| Demo video | _link_ |
+| Demo video | https://youtu.be/5Ht1ubDtJCs |
 
 ## What doesn't work yet
 

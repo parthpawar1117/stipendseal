@@ -4,7 +4,7 @@
 
 StipendSeal lets a batch compare **internship stipend, CGPA or placement CTC** without anyone revealing theirs. Each student seals their number inside a [Terminal 3](https://terminal3.io) hardware enclave (a TEE). Nothing comes out until 5 classmates have joined. After that, each student gets back only a coarse band: top 10%, top 25%, top half or bottom half.
 
-`T3N testnet` · `Rust → wasm32-wasip2 contract` · `TypeScript, @terminal3/t3n-sdk 5.50.0` · `24 tests` · built for the [Terminal 3 Build+Scale Agent Micro Grant](https://dorahacks.io/hackathon/t3-build-scale-grant/detail)
+`T3N testnet` · `Rust → wasm32-wasip2 contract` · `TypeScript, @terminal3/t3n-sdk 5.50.0` · `39 tests` · built for the [Terminal 3 Build+Scale Agent Micro Grant](https://dorahacks.io/hackathon/t3-build-scale-grant/detail)
 
 ---
 
@@ -42,7 +42,7 @@ Each part re-runs from the repo with one command.
 
 ### Privacy rules are tested, not promised
 
-24 tests in total: 14 run against the contract logic and 10 against the server.
+39 tests in total: 16 run against the contract logic and 23 against the server and app.
 
 | Claim | Test |
 |---|---|
@@ -58,8 +58,8 @@ Each part re-runs from the repo with one command.
 Run them:
 
 ```bash
-cd contract && cargo test   # 14 passed
-npm test                    # 10 passed
+cd contract && cargo test   # 16 passed
+npm test                    # 23 passed
 ```
 
 ### Live runs on testnet, including our own break tests
@@ -202,7 +202,7 @@ Pre-existing pieces:
 |---|---|
 | Contract on testnet | id **1402** (v0.2.0; v0.1.0 was 1381), `z:4e92c2747115256e2e5dbfd04a544063269b41e7:stipendseal` |
 | Organisation / Batch Coach agent DIDs | `did:t3n:300d588f760dc5f7be0875f0cbe4711d2f831125` / `did:t3n:4625fc308021011fc6797889c0bde981e478a6d5` |
-| Unit tests | `cd contract && cargo test` (14) · `npm test` (10) |
+| Unit tests | `cd contract && cargo test` (16) · `npm test` (23) |
 | Live smoke test | `cd scripts && npx tsx --env-file=<your .env> smoke.ts` |
 | Live coach + break test | `cd scripts && npx tsx --env-file=<your .env> coach-live.ts` |
 | Run locally | `npm install && npm run dev` → http://localhost:5173 |
